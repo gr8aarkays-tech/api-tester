@@ -8,6 +8,7 @@ import { formatJson, minifyJson } from '../utils/jsonFormatter'
 import { formatXml } from '../utils/jsonFormatter'
 import { generateJsonBody, generateXmlBody } from '../utils/bodyValueGenerator'
 import KeyValueEditor from './KeyValueEditor'
+import { useStore } from '../store'
 
 interface Props {
   bodyType: BodyType
@@ -36,6 +37,7 @@ const BODY_TYPES: { id: BodyType; label: string }[] = [
 
 export default function BodyEditor(props: Props) {
   const { bodyType, bodyJson, bodyXml, bodyFormData, bodyUrlEncoded, bodyRaw } = props
+  const setResponse = useStore((s) => s.setResponse)
 
   const handleFormat = () => {
     if (bodyType === 'json') props.onBodyJsonChange(formatJson(bodyJson))
@@ -54,6 +56,8 @@ export default function BodyEditor(props: Props) {
   const handleGenerate = () => {
     if (bodyType === 'json') props.onBodyJsonChange(generateJsonBody(bodyJson))
     if (bodyType === 'xml') props.onBodyXmlChange(generateXmlBody(bodyXml))
+    // Clear the stale response so the viewer doesn't show results for the old body
+    setResponse(null)
   }
 
   return (
